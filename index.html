@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odoo Solutions Hub</title>
+<style>
+*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:5vw;background:#f6f4f6;color:#362039;font:16px/1.55 system-ui}small,summary{color:#086d68;font-weight:700}h1{font-size:clamp(30px,5vw,50px);margin:10px 0}article,details{background:white;border:1px solid #ded6df;border-radius:18px;padding:22px;margin:16px 0}input,select,textarea,button{font:inherit;padding:11px;border:1px solid #cdc4d0;border-radius:9px;max-width:100%}input,textarea{width:100%;margin:8px 0}button{background:#663759;color:white}button,summary{cursor:pointer}p{white-space:pre-wrap;overflow-wrap:anywhere}section{border-left:3px solid teal;padding-left:16px;margin:18px 0}
+</style>
+<body>
+<small>COMMUNITY LAB  /  PRIVATE PROTOTYPE</small>
+<h1>Odoo Solutions Hub</h1>
+Find a fix for your exact setup. Changes stay in this browser. Use sample data only.
+<details><summary>＋ Document a solution</summary>
+<form id="entry">
+<input required name="issue" placeholder="What went wrong?">
+<input required name="module" placeholder="Module">
+<select name="version" aria-label="Version"></select>
+<select name="edition" aria-label="Edition"><option>Community</option><option>Enterprise</option></select>
+<textarea required name="steps" placeholder="Steps to reproduce, fix and verify"></textarea>
+<input required name="author" placeholder="Contributor alias">
+<button>Save locally</button></form></details>
+<input type="search" id="query" placeholder="Search issues, modules and fixes">
+<select id="version" aria-label="Filter by version"><option value="">All versions</option></select>
+<select id="edition" aria-label="Filter by edition"><option value="">Both editions</option><option>Enterprise</option><option>Community</option></select>
+<main></main>
+<script>
+const $=s=>document.querySelector(s), form=$('#entry'), key='solutions-v1';
+for(let v=20;v>=15;v--)for(const el of [$('#version'),form.elements.version])el.add(new Option('Odoo '+v,v));
+let data=JSON.parse(localStorage.getItem(key)||'null')??[{issue:'Sample · Product missing from a quotation',module:'Sales',version:'19',edition:'Community',author:'Demo',steps:'Check whether the product is archived or unavailable for sales. In a test database, restore the intended settings and search again on a new quotation.',updates:[]}];
+function save(next){try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Cannot save in this browser.');return false}data=next;render();return true}
+function add(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+function render(){
+const main=$('main');main.replaceChildren();
+data.forEach((item,i)=>{
+if(['version','edition'].some(k=>$('#'+k).value && $('#'+k).value!==item[k])||!JSON.stringify(item).toLowerCase().includes($('#query').value.trim().toLowerCase()))return;
+const card=add(main,'article','');
+add(card,'small',item.module+' / Odoo '+item.version+' / '+item.edition);
+add(card,'h2',item.issue);
+[item,...item.updates].forEach((r,j)=>{const box=add(card,'section','');add(box,'strong',(j?'Suggested correction '+j:'Original')+' · '+r.author);add(box,'p',r.steps)});
+const d=add(card,'details','');add(d,'summary','Suggest a correction');
+const f=add(d,'form',''), a=add(f,'input',''), t=add(f,'textarea','');
+a.placeholder='Contributor alias';t.placeholder='What changes and how can we verify it?';a.required=t.required=true;add(f,'button','Append correction');
+f.onsubmit=e=>{e.preventDefault();if(!a.value.trim()||!t.value.trim())return;const next=structuredClone(data);next[i].updates.push({author:a.value.trim(),steps:t.value.trim()});save(next)};
+});
+if(!main.children.length)add(main,'p','No matches. Try clearing a filter.');
+}
+form.onsubmit=e=>{e.preventDefault();const item=Object.fromEntries(new FormData(form));if(Object.values(item).some(v=>!v.trim()))return alert('Complete all fields.');if(save([{...item,updates:[]},...data])){form.reset();form.parentNode.open=false;document.querySelectorAll('body > input,body > select').forEach(el=>el.value='');render()}};
+document.querySelectorAll('body > input,body > select').forEach(el=>el.oninput=render);render();
+</script></body></html>
