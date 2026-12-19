@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+node_modules/
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.db
+*.dump
+*.log
+*.zip
+backups/
+exports/
