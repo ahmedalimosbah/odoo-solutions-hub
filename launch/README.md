@@ -11,4 +11,4 @@ From the repository root run `node --test launch/sample.test.mjs` with Node 20+.
 
 [Proposed issues](ROADMAP.md) · [Contribution guide](../CONTRIBUTING.md)
 
-Private preparation. Release license pending.
+Project code uses [AGPL-3.0-only](../LICENSE). See the [contribution guide](../CONTRIBUTING.md).

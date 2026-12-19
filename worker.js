@@ -1,3 +1,5 @@
+// Copyright (C) 2026 Ahmed Musbah
+// SPDX-License-Identifier: AGPL-3.0-only
 // Odoo Solutions Hub - Cloudflare Worker. This file serves the community beta. index.html is the standalone prototype.
 // Bind a D1 database as DB. Initialize a NEW database once using the SQL below.
 // CREATE TABLE members(id TEXT PRIMARY KEY,hash TEXT UNIQUE NOT NULL,alias TEXT COLLATE NOCASE UNIQUE NOT NULL,admin INTEGER DEFAULT 0,profile TEXT DEFAULT '',visible INTEGER DEFAULT 0,created INTEGER); CREATE TABLE posts(id TEXT PRIMARY KEY,author TEXT REFERENCES members(id),parent TEXT,issue TEXT,module TEXT,version TEXT,edition TEXT,steps TEXT,state TEXT DEFAULT 'pending',created INTEGER); CREATE INDEX bystate ON posts(state,created); CREATE INDEX byauthor ON posts(author,created);
