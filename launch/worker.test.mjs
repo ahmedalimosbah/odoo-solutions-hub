@@ -32,3 +32,11 @@ test('anonymous feed omits pending records and account hashes',async()=>{
   assert.ok(data.posts.some(p=>p.id===published))
   assert.doesNotMatch(JSON.stringify(data),/Fixture pending|fixture-only/)
 })
+
+test('founder mark and bilingual artwork notice stay distinct from software',async()=>{
+  const html=await (await get('/')).text()
+  assert.match(html, /data:image\/webp;base64,[A-Za-z0-9+/=]+"><sup class="personal-mark">™<\/sup>/)
+  assert.equal(html.split('class="personal-mark"').length,2)
+  assert.ok(html.includes('Personal logo © 2026 Ahmed Musbah'))
+  assert.ok(html.includes('حقوق الشعار الشخصي محفوظة لأحمد مصباح'))
+})
