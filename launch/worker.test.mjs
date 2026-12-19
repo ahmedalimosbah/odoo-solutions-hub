@@ -40,3 +40,9 @@ test('founder mark and bilingual artwork notice stay distinct from software',asy
   assert.ok(html.includes('Personal logo © 2026 Ahmed Musbah'))
   assert.ok(html.includes('حقوق الشعار الشخصي محفوظة لأحمد مصباح'))
 })
+
+test('release sample contains no bundled upstream guides',async()=>{
+  const response=await worker.fetch(new Request(origin+'/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{"action":"read"}'}),{DB})
+  assert.deepEqual((await response.json()).posts.map(post=>post.id),[published])
+  assert.doesNotMatch(await (await get('/sitemap.xml')).text(),/odoo-\d+/)
+})
