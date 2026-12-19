@@ -6,7 +6,7 @@ createServer(async (req,res)=>{
   try {
     if(req.headers.host!=='127.0.0.1:8787')return res.writeHead(400).end()
     let response
-    if(req.method==='GET' && /^\/(?:|search|issues|robots\.txt|sitemap\.xml|issue\/[a-f0-9-]+)(?:\?.*)?$/.test(req.url)){
+    if(req.method==='GET' && /^\/(?:|contributors|search|issues|robots\.txt|sitemap\.xml|issue\/[a-f0-9-]+)(?:\?.*)?$/.test(req.url)){
       response=await get(req.url)
     }else if(req.method==='POST' && req.url==='/api' && req.headers.origin===local){
       let body=''

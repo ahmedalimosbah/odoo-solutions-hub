@@ -46,3 +46,12 @@ test('release sample contains no bundled upstream guides',async()=>{
   assert.deepEqual((await response.json()).posts.map(post=>post.id),[published])
   assert.doesNotMatch(await (await get('/sitemap.xml')).text(),/odoo-\d+/)
 })
+
+test('contributors page is bilingual and works without DB or account access',async()=>{
+  assert.ok((await (await get('/')).text()).includes('href="/contributors"'))
+  const read=method=>worker.fetch(new Request(origin+'/contributors',{method}),{})
+  const body=await (await read('GET')).text()
+  for(const word of ['dir="rtl"','المساهمون','Ahmed Musbah','https://github.com/ahmedalimosbah/odoo-solutions-hub/issues'])assert.ok(body.includes(word))
+  assert.equal(await (await read('HEAD')).text(),'')
+  assert.equal((await read('POST')).status,405)
+})
