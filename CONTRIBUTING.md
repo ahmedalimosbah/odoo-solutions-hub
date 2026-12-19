@@ -1,0 +1,3 @@
+# Contributing
+
+Check [the roadmap](launch/ROADMAP.md) and existing issues. Describe one reproducible case using synthetic data, then propose one focused change on a branch. Include a regression test, expected results and rollback steps. Keep Arabic examples readable and code left-to-right. Do not include proprietary add-ons, customer records or deployment credentials. Ahmed reviews changes before merge.
