@@ -1,0 +1,32 @@
+name: OdooHub CI
+
+on:
+  push:
+    branches: [launch/private-preparation]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: odoohub-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Worker JavaScript syntax
+        run: node --input-type=module --check < worker.js
+      - name: Run synthetic localization sample tests
+        run: node --test launch/sample.test.mjs
