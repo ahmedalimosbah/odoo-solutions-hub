@@ -189,7 +189,7 @@ const asking=!parent&&b.kind==='open',bucket=await digest((req.headers.get('CF-C
 
 const trace=str('trace',4000),code=str('code',3000),region=str('region',40);
 if((b.trace?.trim()&&!trace)||(b.code?.trim()&&!code)||(b.region&&!region)||(!validPlace(region)&&!['','GCC · VAT','GCC · E-invoicing','Oman · VAT','Oman · E-invoicing','GCC · Saudi Arabia'].includes(region)))return fail('Check the optional fields.');
-const environment=readEnvironment(b);if(environment.error)return fail(environment.error);/** @type {Record<string, any>} */ const info={...environment.value};
+const environment=readEnvironment(b);if(environment.error)return fail(environment.error);const info={...environment.value,minutes:'',photos:false};
 for(const [k,max] of Object.entries({build:100,cause:60,method:60,dev:12,down:12,minutes:5,rollback:1200,verify:800,compat:80,relation:30})){
  if(b[k]&&(!str(k,max)||typeof b[k]!=='string'))return fail('Check '+k);
  info[k]=str(k,max)
