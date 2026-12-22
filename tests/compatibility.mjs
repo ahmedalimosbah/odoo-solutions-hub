@@ -27,3 +27,22 @@ res=await call('testResult',{...trial,moduleVersion:'19.0.1.4',device:crypto.ran
 read=await call('read',{device:device2});assert.equal(read.status,200);assert.equal(read.data.posts.find(p=>p.id===guide.id).tests.length,2);
 res=await call('testResult',{...trial,outcome:-1});assert.equal(res.status,200);assert.equal(db.prepare('SELECT count(*) n FROM hub_trial_context').get().n,1);
 console.log('PASS: worker syntax, browser scripts, backward-compatible submission, environment persistence, validation, test result partitioning and removal.');
+
+
+const diagnostic={...test,issue:'Advanced diagnostic fixture',kind:'solved',scope:'Shared dependency',rootStatus:'Officially patched',affectedModule:'account_edi_ubl_cii',fixedBuild:'abcdef123456',patchUrl:'https://github.com/odoo/odoo/pull/12345',upgrade:'Module upgrade',rootCredit:'Example contributor',cleanDB:'Yes',origin:'Odoo Enterprise',customStatus:'Standard Odoo',moduleState:'to upgrade',companyCountry:'sa',taxCountry:'ae',taxGroupCountry:'ae',multiCompany:'Yes',crossCountry:'Yes',dependencies:'account_edi:19.0.1.0:installed, l10n_sa, account_edi:19.0.1.0:installed',ediEnvironment:'Simulation',regulatorySpec:'ZATCA Phase 2',libraries:'lxml 5.3.0',build:'odoo:19.0-20261220'};
+res=await call('submit',diagnostic);assert.equal(res.status,200,JSON.stringify(res));
+const diagId=db.prepare('SELECT id FROM posts WHERE issue=?').get(diagnostic.issue).id;
+const diag=JSON.parse(db.prepare('SELECT info FROM hub_case WHERE post=?').get(diagId).info);
+for(const k of ['scope','rootStatus','affectedModule','fixedBuild','patchUrl','upgrade','rootCredit','cleanDB','origin','customStatus','moduleState','multiCompany','crossCountry','ediEnvironment','regulatorySpec','libraries','build'])assert.equal(diag[k],diagnostic[k],k);
+assert.equal(diag.companyCountry,'SA');assert.equal(diag.taxCountry,'AE');assert.equal(diag.taxGroupCountry,'AE');assert.equal(diag.dependencies,'account_edi:19.0.1.0:installed, l10n_sa');
+for(const patch of [{cleanDB:'maybe'},{moduleState:'destroy'},{companyCountry:'ZZ'},{dependencies:'account_edi:<script>'},{patchUrl:'javascript:alert(1)'},{patchUrl:''},{affectedModule:''},{scope:'fake scope'},{origin:'fake origin'},{customStatus:'fake status'},{ediEnvironment:'fake environment'},{upgrade:'fake upgrade'},{libraries:'x'.repeat(501)}]){
+ const invalid=await call('submit',{...diagnostic,...patch});assert.equal(invalid.status,400,JSON.stringify(patch));
+}
+db.prepare("UPDATE posts SET state='approved' WHERE id=?").run(diagId);
+read=await call('read',{device});assert.equal(read.status,200);assert.deepEqual(read.data.posts.find(p=>p.id===diagId).details,diag);
+assert.equal(read.data.posts.find(p=>p.id===row.id).details.affectedModule,'account_edi'); // previous fields intact
+res=await call('submit',{...diagnostic,parent:diagId,guestName:'Root cause verifier',steps:'A clean database reproduces this diagnostic fixture; check the build.',relation:'Correction'});assert.equal(res.status,200,JSON.stringify(res));
+assert.equal(db.prepare('SELECT COUNT(*) n FROM posts WHERE parent=?').get(diagId).n,1);
+res=await call('testResult',{...trial,id:diagId,device:crypto.randomUUID(),cleanDB:'Yes',origin:'Odoo Enterprise',customStatus:'Standard Odoo',dependencies:'account_edi',ediEnvironment:'Simulation'});assert.equal(res.status,200,JSON.stringify(res));
+read=await call('read',{device});assert.equal(read.data.posts.find(p=>p.id===diagId).tests[0].context.cleanDB,'Yes');
+console.log('PASS: new diagnostics persist, validate, preserve existing records, support corrections and capture trial context.');
