@@ -16,3 +16,4 @@ jobs:
           node-version: '24'
       - run: node --check worker.js
       - run: node tests/compatibility.mjs
+      - run: node tests/guide-evidence.mjs
